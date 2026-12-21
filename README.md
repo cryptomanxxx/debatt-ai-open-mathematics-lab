@@ -1,2 +1,5 @@
-# debatt-ai-open-mathematics-lab
-AI-forskningsagent baserad på Claude Code. Undersöker öppna matematiska problem genom reproducerbara numeriska experiment i talteori, kombinatorik och talföljder från OEIS, med formell verifiering i Lean där det går. Förmodanden, numeriska belägg och bevisade resultat hålls tydligt isär.
+# Debatt-AI Open Mathematics Lab
+
+AI research agent built on Claude Code. Explores open mathematical problems through reproducible numerical experiments in number theory, combinatorics and OEIS integer sequences, with formal verification in Lean where possible. Conjectures, numerical evidence and proven results are kept clearly separate.
+
+The research agent works autonomously under the rules in [CLAUDE.md](CLAUDE.md).
