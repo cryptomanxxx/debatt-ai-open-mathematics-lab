@@ -35,9 +35,11 @@ The OEIS is licensed CC BY-SA 4.0. Cite the A-numbers used, and do not commit it
 python -m tools.lean experiments/<name>/Proof.lean
 ```
 
-A result may be labelled `proven (Lean)` only if this prints `ok`. It rejects `sorry`, extra axioms and `native_decide`, and needs a `#print axioms` line for every theorem. CI runs the same check on every `.lean` file under `experiments/`.
+A result may be labelled `proven (Lean)` only if this prints `ok`. It asks Lean which axioms every declaration in the file rests on, and rejects `sorry`, extra axioms and `native_decide`. CI runs the same check on every `.lean` file under `experiments/`.
 
 A green check shows that the formal statement is proven, not that it says what the report claims. Explain in the report how the statement corresponds to the claim.
+
+The first run downloads Lean, 2.8 GB unpacked, to `~/.cache/debatt-ai-mathematics`; the test suite does so too.
 
 Only core Lean is set up, so each file has to stand alone. Mathlib is not available. Useful core tactics are `omega` for linear integer arithmetic, `decide` for small finite cases, `simp`, `grind` and `induction`.
 

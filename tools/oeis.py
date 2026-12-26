@@ -11,6 +11,7 @@ import argparse
 import gzip
 import re
 import shutil
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -47,7 +48,9 @@ def names(ids):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("query", help="comma-separated terms, or an A-number")
-    query = parser.parse_args().query
+    # Without "--", argparse would read a query such as -1,1,-1 as an option.
+    arguments = sys.argv[1:]
+    query = parser.parse_args(["--", *arguments] if re.match(r"-\d", "".join(arguments[:1])) else arguments).query
     if re.fullmatch(r"A\d{6}", query):
         found = [query]
         print(next((row for row in lines("stripped.gz") if row.startswith(query)), f"{query} not found"))

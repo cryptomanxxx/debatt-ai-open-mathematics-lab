@@ -2,16 +2,19 @@
 
     python -m tools.lean experiments/<name>/Proof.lean
 
-Lean itself accepts files that use `sorry`, extra axioms or `native_decide`. This rejects
-them, and requires `#print axioms` for every theorem so the check can see what each rests on.
+Lean itself accepts files that use `sorry`, extra axioms or `native_decide`. This compiles the
+file, asks Lean which axioms every declaration in it rests on, and rejects all but the standard ones.
 The first run downloads Lean (575 MB, 2.8 GB unpacked) to a cache outside the repository.
 """
 
 import hashlib
-import re
+import json
+import os
+import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -22,6 +25,23 @@ SHA256 = "4b3fb03c29a1e0a253fb1d11f9bae3725f19a0dc6fc09b3ea16d2c9df3349e2c"
 URL = f"https://releases.lean-lang.org/lean4/v{VERSION}/lean-{VERSION}-linux.tar.zst"
 CACHE = Path.home() / ".cache" / "debatt-ai-mathematics"
 STANDARD_AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
+
+# Prints one JSON line per declaration in Checked.lean: [name, [is it a theorem, its axioms]].
+INSPECT = """import Lean
+open Lean
+
+instance : MonadEnv (StateM Environment) := ⟨get, modify⟩
+
+def main (arguments : List String) : IO Unit := do
+  initSearchPath arguments.head!
+  let env ← importModules #[{ module := `Checked }] {}
+  let some index := env.getModuleIdx? `Checked | throw <| IO.userError "module not found"
+  for name in env.header.moduleData[index.toNat]!.constNames do
+    let some constant := env.find? name | continue
+    let axioms := (collectAxioms name : StateM Environment (Array Name)).run' env
+    let isTheorem := constant matches .thmInfo _
+    IO.println (toJson (name.toString, isTheorem, axioms.map (·.toString))).compress
+"""
 
 
 def install():
@@ -42,31 +62,44 @@ def install():
     return home / "bin" / "lean"
 
 
-def problems(source, output, returncode):
-    found = [] if returncode == 0 else [f"Lean failed:\n{output}"]
-    if "sorry" in output:
-        found.append("a proof uses sorry")
+def report(path):
+    """Compile a file and return (error, {declaration: [is it a theorem, its axioms]})."""
+    lean = install()
+    with tempfile.TemporaryDirectory() as folder:
+        shutil.copy(path, Path(folder, "Checked.lean"))
+        Path(folder, "Inspect.lean").write_text(INSPECT, encoding="utf-8")
 
-    axioms = {}
-    for name, listed in re.findall(r"'([^'\n]+(?:'[^'\n]+)*'*)' (?:depends on axioms: \[([^\]]*)\]|does not depend)", output):
-        axioms[name] = {axiom.strip() for axiom in listed.split(",") if axiom.strip()}
-    for name, used in axioms.items():
-        if extra := used - STANDARD_AXIOMS - {"sorryAx"}:
-            found.append(f"{name} rests on non-standard axioms: {', '.join(sorted(extra))}")
+        def run(*arguments):
+            return subprocess.run(
+                [lean, *arguments], cwd=folder, env={**os.environ, "LEAN_PATH": folder},
+                capture_output=True, text=True, timeout=900,
+            )
 
-    code = re.sub(r"/-.*?-/|--[^\n]*", "", source, flags=re.DOTALL)
-    declared = re.findall(r"\b(?:theorem|lemma)\s+([^\s:({\[]+)", code)
-    if not declared:
+        compiled = run("-o", "Checked.olean", "Checked.lean")
+        if compiled.returncode:
+            return compiled.stdout + compiled.stderr, {}
+        inspected = run("--run", "Inspect.lean", str(lean.parent.parent))
+        if inspected.returncode:
+            raise RuntimeError(f"could not inspect {path}:\n{inspected.stdout}{inspected.stderr}")
+        return None, dict(map(json.loads, inspected.stdout.splitlines()))
+
+
+def problems(error, declarations):
+    if error is not None:
+        return [f"Lean failed:\n{error}"]
+    found = []
+    if not any(is_theorem for is_theorem, _ in declarations.values()):
         found.append("no theorem found")
-    for name in declared:
-        if not any(shown == name or shown.endswith("." + name) for shown in axioms):
-            found.append(f"#print axioms is missing for {name}")
+    for name, (_, axioms) in sorted(declarations.items()):
+        if "sorryAx" in axioms:
+            found.append(f"{name} uses sorry")
+        if extra := set(axioms) - STANDARD_AXIOMS - {"sorryAx"}:
+            found.append(f"{name} rests on non-standard axioms: {', '.join(sorted(extra))}")
     return found
 
 
 def check(path):
-    result = subprocess.run([install(), path], capture_output=True, text=True, timeout=900)
-    return problems(Path(path).read_text(encoding="utf-8"), result.stdout + result.stderr, result.returncode)
+    return problems(*report(path))
 
 
 def main():
