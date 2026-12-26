@@ -35,7 +35,7 @@ Status: `open`
 
 Status: `open`
 
-- **Aim:** `proven (Lean)`, for all n: a(n) = 2a(n − 1) + a(n − 2).
+- **Aim:** `proven (Lean)`, a(0) = 1, a(1) = 3 and a(n + 2) = 2a(n + 1) + a(n) for every natural number n, where a(n) counts the independent sets.
 - **Method:** define the sets themselves in Lean and count them, instead of defining the sequence by its recurrence. Check the first values with `decide`.
 - **Answered when:** the statement about the counted sets is proven and the report explains why the definition matches the problem.
 
