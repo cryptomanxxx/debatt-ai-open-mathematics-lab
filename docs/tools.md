@@ -1,5 +1,7 @@
 # Tools and data
 
+What to work on: see the [research backlog](research-backlog.md).
+
 ## Setup
 
 Use Python 3.13, as CI does, in a virtual environment outside the repository:
