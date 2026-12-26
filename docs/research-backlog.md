@@ -1,6 +1,6 @@
 # Research backlog
 
-Prioritised questions for the autonomous sessions. None of them has been answered here yet. A hypothesis is an expectation, not a result.
+Prioritised questions for the autonomous sessions. A question's status shows whether it has been answered here. A hypothesis is an expectation, not a result.
 
 ## How to use this list
 
@@ -15,7 +15,7 @@ Prioritised questions for the autonomous sessions. None of them has been answere
 
 ### MA-001: Prove in Lean that numbers of the form 4^a(8b + 7) are not sums of three squares
 
-Status: `open`
+Status: `done`, see the [report](../experiments/2026-12-26-three-squares/README.md)
 
 - **Aim:** `proven (Lean)`. This is the easy direction of a classical theorem, so the result is not new.
 - **Method:** squares leave remainder 0, 1 or 4 modulo 8, which settles a = 0. If 4n is a sum of three squares, all three are even, which gives the step from a to a + 1.

@@ -21,12 +21,30 @@ Success criterion, fixed before the run: `tools/lean.py` prints `ok` for the ful
 
 ## Results
 
-Not run yet.
+The success criterion was met.
+
+- `proven (Lean)`: for all natural numbers a, b, x, y and z, x² + y² + z² ≠ 4^a(8b + 7). The theorem is `not_sum_of_three_squares` in [Proof.lean](Proof.lean). It compiles in Lean 4.33.0 and rests only on Lean's standard axioms.
+- `numerical evidence`: for n from 0 to 10,000, the numbers that are not sums of three squares are exactly those of the form 4^a(8b + 7). There are 1,665 of them. The search is exhaustive in this range.
+
+The formal statement matches the question directly: it uses natural numbers and writes each square as a product. Allowing negative integers would change nothing, since x and −x have the same square.
+
+As a check added after the plan, the same proof was tried with 7 replaced by 6. Lean rejected it, as it should: 6 = 1 + 1 + 4 is a sum of three squares.
+
+The list matches [A004215](https://oeis.org/A004215) in the local copy of the OEIS, searched with the terms from 7 to 63.
+
+To reproduce, from the repository root with the setup in [docs/tools.md](../../docs/tools.md) (Python 3.13, no random numbers):
+
+```bash
+python -m tools.lean experiments/2026-12-26-three-squares/Proof.lean
+python experiments/2026-12-26-three-squares/check.py
+```
 
 ## Limitations
 
-To be written after the run.
+- The result is classical. The contribution is a short, self-contained formal proof that needs no library.
+- Only one direction is proven. That every other number is a sum of three squares is the hard direction. Here it is supported only by the enumeration up to 10,000, which is not a proof.
+- No search was made for earlier Lean proofs of the same statement.
 
 ## Next step
 
-To be written after the run.
+MA-003 in the backlog: prove a recurrence about sets that are counted, where the definition itself has to be justified. The hard direction of this theorem is out of reach without a library such as Mathlib.
