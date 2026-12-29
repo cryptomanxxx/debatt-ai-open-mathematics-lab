@@ -24,7 +24,7 @@ Status: `done`, see the [report](../experiments/2026-12-26-three-squares/README.
 
 ### MA-002: How long a recurrence do independent sets on a grid strip need?
 
-Status: `open`
+Status: `done`, see the [report](../experiments/2026-12-29-independent-sets-strip/README.md). The hypothesis is refuted: width 6 needs order 11, not 12.
 
 - **Hypothesis:** for a strip of width m, the shortest linear recurrence in the length n has an order equal to the number of column states counted up to reflection.
 - **Method:** build the transfer matrix exactly for each m from 1 to about 10, generate twice as many terms as there are states, and find the shortest recurrence with exact arithmetic.
@@ -65,6 +65,15 @@ Status: `open`
 - **Method:** sieve the primes up to 10^9 in segments and count pairs at several cut-offs.
 - **Baseline:** equal frequencies, and the prediction from the paper.
 - **Answered when:** the counts and both comparisons are tabulated. Verify the number of primes against known values.
+
+### MA-007: Why is width 6 special for independent sets on a strip?
+
+Status: `open`
+
+- **Background:** in [MA-002](../experiments/2026-12-29-independent-sets-strip/README.md) the characteristic polynomial of the reduced transfer matrix is irreducible for every width up to 10 except 6. Irreducibility implies that the recurrence has full length. OEIS A089935 lists the orders up to width 23, with 6 as the only known exception.
+- **Hypothesis:** the polynomial is irreducible for every width from 7 to 14.
+- **Method:** factor the polynomial exactly, or prove irreducibility from its factor degrees modulo several primes. Look for a reason behind the eigenvector with eigenvalue 1 at width 6.
+- **Answered when:** each width from 7 to 14 is settled. A reducible width with a full-length recurrence would show that irreducibility is not the right explanation.
 
 ## Literature
 
