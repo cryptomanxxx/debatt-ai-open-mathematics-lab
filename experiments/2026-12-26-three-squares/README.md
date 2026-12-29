@@ -39,6 +39,8 @@ python -m tools.lean experiments/2026-12-26-three-squares/Proof.lean
 python experiments/2026-12-26-three-squares/check.py
 ```
 
+`python figure.py`, run in this folder, draws the [cover image](../../research/article-images/ma-001-results.png) for an article with Matplotlib 3.11.2. It was added on 2026-12-29 and changes no result.
+
 ## Limitations
 
 - The result is classical. The contribution is a short, self-contained formal proof that needs no library.

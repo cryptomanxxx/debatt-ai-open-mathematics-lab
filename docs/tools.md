@@ -17,6 +17,7 @@ uv pip install --python ~/.venvs/mathematics/bin/python -r requirements.txt
 | Symbolic work, number theory | SymPy |
 | Fast exact integers, primes, polynomials | python-flint |
 | Graphs and combinatorics | NetworkX |
+| Figures | Matplotlib |
 
 Use exact arithmetic. If floating point is unavoidable, state the precision and the error bound.
 
